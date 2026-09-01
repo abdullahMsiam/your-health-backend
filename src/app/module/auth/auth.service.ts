@@ -91,7 +91,10 @@ const loginUser = async (payload: ILoginUserPayload) => {
     throw new Error("User is deleted");
   }
 
-  const isPasswordMatched = await bcrypt.compare(password, user.password);
+  const isPasswordMatched = await bcrypt.compare(
+    password,
+    user.password as string,
+  );
 
   if (!isPasswordMatched) {
     throw new Error("Invalid credentials");
@@ -211,6 +214,14 @@ const googleLogin = async (payload: IGooglePayload) => {
   if (!googleLoginPayload) {
     throw new Error("Invalid google token Id");
   }
+
+  const ifPatientExistsWithGoogleAuth = await prisma.patient.findUnique({
+    where: {
+      email: googleLoginPayload.email,
+      role: Role.PATIENT,
+      googleid: googleLoginPayload,
+    },
+  });
 };
 
 export const AuthService = {
